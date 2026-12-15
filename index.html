@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Route Finder — Pathfinding Algorithms Visualized</title>
+  <meta name="claude:search" content="Interactive pathfinding visualizer comparing BFS, DFS, Dijkstra, A*, Greedy Best-First, Bidirectional Dijkstra and Bellman-Ford. Draw walls on a grid, race algorithms side by side, route through a city with rush-hour traffic, and view benchmark charts of running time versus graph size. A dark-themed algorithms course project and shortest-path demo.">
+  <meta name="description" content="Visualize and compare BFS, DFS, Dijkstra, A*, Greedy Best-First, Bidirectional Dijkstra and Bellman-Ford on grids and city road maps.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M7 24 L13 14 L19 18 L25 8' stroke='%2307121f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand" data-page="home">
+    <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M7 24 L13 14 L19 18 L25 8" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="24" r="2.5" fill="#ffffff"/><circle cx="25" cy="8" r="2.5" fill="#ffffff"/></svg>
+    Smart Route Finder
+  </div>
+  <nav class="tabs">
+    <button data-page="home">Home</button>
+    <button data-page="grid">Grid Lab</button>
+    <button data-page="race">Race Mode</button>
+    <button data-page="city">City Map</button>
+    <button data-page="analysis">Analysis Lab</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================================================ HOME -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <div>
+      <span class="badge" id="home-course"></span>
+      <h1>Find the <span>best route</span>,<br>and prove <span>why</span>.</h1>
+      <p class="lead">7 pathfinding algorithms · step-by-step animation · city traffic · performance analysis up to 1,000,000 nodes.</p>
+      <div class="row">
+        <button class="btn primary" data-page="grid">▶ Start in Grid Lab</button>
+        <button class="btn" data-page="city">🗺 City Map</button>
+        <button class="btn" data-page="analysis">📈 Analysis Lab</button>
+      </div>
+      <div class="algo-chips" id="home-algos"></div>
+    </div>
+    <div>
+      <div class="canvas-wrap"><canvas id="hero-canvas"></canvas><div class="overlay-msg" id="hero-caption"></div></div>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="card feature" data-page="grid"><div class="icon">🧪</div><h3>Grid Lab</h3><p class="small muted">Watch any algorithm search, step by step.</p></div>
+    <div class="card feature" data-page="race"><div class="icon">🏁</div><h3>Race Mode</h3><p class="small muted">4 algorithms, same map, side by side.</p></div>
+    <div class="card feature" data-page="city"><div class="icon">🚦</div><h3>City Map</h3><p class="small muted">Routes with rush-hour traffic and closed roads.</p></div>
+    <div class="card feature" data-page="analysis"><div class="icon">📈</div><h3>Analysis Lab</h3><p class="small muted">Measured speed vs. Big-O theory.</p></div>
+  </div>
+
+  <h2 style="margin-top:30px">Team</h2>
+  <p class="muted small" id="home-meta"></p>
+  <div class="team" id="home-team"></div>
+</section>
+
+<!-- ============================================================ GRID LAB -->
+<section class="page" id="page-grid">
+  <div class="page-head"><h2>Grid Lab</h2><span class="sub">Drag S / T · click to draw · normal cell = 1, traffic = 5</span></div>
+
+  <div class="toolbar">
+    <select id="gl-algo" title="Algorithm"></select>
+    <span id="gl-heur-wrap"><select id="gl-heur" title="Heuristic">
+      <option value="manhattan" selected>h: Manhattan</option>
+      <option value="euclidean">h: Euclidean</option>
+      <option value="chebyshev">h: Chebyshev</option>
+      <option value="zero">h: Zero (= Dijkstra)</option>
+    </select></span>
+    <span class="inline" id="gl-weight-wrap">W <b id="gl-weight-val">1.0</b><input type="range" id="gl-weight" min="1" max="5" step="0.5" value="1"></span>
+    <button class="btn primary" id="gl-run">▶ Visualize</button>
+    <span class="group"><button class="btn" id="gl-pause" disabled>⏸ Pause</button><button class="btn" id="gl-step">Step</button><button class="btn" id="gl-skip">⏭ Skip</button></span>
+    <button class="btn" id="gl-clear-path">Clear route</button>
+    <span class="inline push">Speed <input type="range" id="gl-speed" min="1" max="10" value="6"></span>
+  </div>
+  <div class="toolbar">
+    <span class="lbl">Draw</span>
+    <span class="group"><button class="btn on" data-tool="wall">▦ Wall</button><button class="btn" data-tool="traffic">🚗 Traffic</button><button class="btn" data-tool="erase">⌫ Erase</button></span>
+    <span class="sep"></span>
+    <span class="group"><button class="btn" id="gl-maze">🌀 Maze</button><button class="btn" id="gl-walls">🎲 Walls</button><button class="btn" id="gl-traffic">🚦 Traffic</button><button class="btn danger" id="gl-clear-board">🧹 Clear</button></span>
+    <button class="btn primary push" id="gl-compare">⚖ Compare all 7</button>
+  </div>
+
+  <div class="canvas-wrap center"><canvas id="gl-canvas"></canvas><div class="overlay-msg" id="gl-msg"></div></div>
+  <div class="legend">
+    <span><i style="background:#22c55e;border-radius:50%"></i>Start</span>
+    <span><i style="background:#ef4444;border-radius:50%"></i>Target</span>
+    <span><i style="background:#3f3a36"></i>Wall</span>
+    <span><i style="background:#fdecc8;border:2px solid #b45309"></i>Traffic</span>
+    <span><i style="background:rgba(124,58,237,.18)"></i>In queue</span>
+    <span><i style="background:rgba(124,58,237,.6)"></i>Explored</span>
+    <span><i style="background:#facc15;border:2px solid #1c1917"></i>Route</span>
+  </div>
+  <div class="stats tight">
+    <div class="stat"><div class="k">Nodes explored</div><div class="v" id="gl-s-explored">—</div></div>
+    <div class="stat"><div class="k">Route cost</div><div class="v" id="gl-s-cost">—</div></div>
+    <div class="stat"><div class="k">Route steps</div><div class="v" id="gl-s-steps">—</div></div>
+    <div class="stat"><div class="k">Run time</div><div class="v" id="gl-s-time">—</div></div>
+  </div>
+
+  <div class="card hidden" id="gl-compare-card" style="margin-top:14px"><h3>All algorithms on this board</h3><div id="gl-compare-out"></div></div>
+
+  <div class="below">
+    <div class="card info" id="gl-info"></div>
+    <div class="card"><h3>Pseudocode</h3><div class="pseudo" id="gl-pseudo"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ RACE -->
+<section class="page" id="page-race">
+  <div class="page-head"><h2>Race Mode</h2><span class="sub">Same board · same operations per frame · least work wins</span></div>
+  <div class="toolbar">
+    <span class="lbl">Racers</span>
+    <div class="group" id="race-checks" style="flex-wrap:wrap"></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" id="race-start">🏁 Start race</button>
+    <button class="btn" id="race-reset">Reset</button>
+    <span class="sep"></span>
+    <span class="group"><button class="btn" id="race-maze">🌀 Maze</button><button class="btn" id="race-traffic">🚦 Traffic</button><button class="btn" id="race-open">⬜ Open field</button></span>
+    <span class="inline push">Speed <input type="range" id="race-speed" min="1" max="10" value="5"></span>
+    <span class="small muted" id="race-msg" style="width:100%"></span>
+  </div>
+  <div id="race-results" style="margin-bottom:14px"></div>
+  <div class="race-grid" id="race-grid"></div>
+</section>
+
+<!-- ============================================================ CITY -->
+<section class="page" id="page-city">
+  <div class="page-head"><h2>City Map</h2><span class="sub" id="city-name"></span></div>
+  <div class="toolbar">
+    <select id="city-algo" title="Algorithm"></select>
+    <select id="city-metric" title="Optimize for"><option value="time" selected>⚡ Fastest</option><option value="distance">📏 Shortest</option></select>
+    <button class="btn primary" id="city-run">🧭 Find route</button>
+    <label class="inline"><input type="checkbox" id="city-anim" checked> animate</label>
+    <span class="sep"></span>
+    <span class="lbl">Click</span>
+    <span class="group"><button class="btn on" data-ctool="start" title="Set start">🟢 A</button><button class="btn" data-ctool="end" title="Set destination">🔴 B</button><button class="btn" data-ctool="block" title="Block / open a road">⛔ Block</button><button class="btn" data-ctool="jam" title="Add / remove a jam">🚗 Jam</button></span>
+  </div>
+  <div class="toolbar">
+    <span class="lbl">Leave at</span>
+    <span class="inline" style="min-width:230px;flex:1;max-width:420px"><input type="range" id="city-hour" min="0" max="23.5" step="0.5" value="8.5" style="width:100%"></span>
+    <span class="inline" id="city-hour-label" style="min-width:150px;gap:10px"></span>
+    <span class="rush" style="width:90px;margin:0"><div id="city-rush"></div></span>
+    <span class="group push"><button class="btn" id="city-compare">⚖ Compare all</button><button class="btn" id="city-reset-roads">Reopen roads</button><button class="btn" id="city-new-city">🎲 New city</button>
+      <label class="btn">📂 Real map<input type="file" id="city-file" accept=".json,application/json" hidden></label></span>
+  </div>
+
+  <div class="canvas-wrap city-canvas"><canvas id="city-canvas"></canvas><div class="overlay-msg" id="city-msg"></div></div>
+  <div class="legend">
+    <span><i style="background:#16a34a"></i>Free</span><span><i style="background:#ca8a04"></i>Busy</span><span><i style="background:#ea580c"></i>Heavy</span><span><i style="background:#dc2626"></i>Jam / closed</span>
+    <span><i style="background:#059669;border-radius:50%"></i>Explored</span><span><i style="background:#1d4ed8"></i>Route</span>
+  </div>
+  <div id="city-route"></div>
+  <div class="card hidden" id="city-compare-card" style="margin-top:14px"><h3>All algorithms, same trip</h3><div id="city-compare-out"></div></div>
+  <div class="card" style="margin-top:14px"><h3>⏰ Best time to leave</h3><p class="small muted" id="city-dep-text" style="margin:0 0 8px"></p><div class="chart-box short"><canvas id="city-departure"></canvas></div></div>
+</section>
+
+<!-- ============================================================ ANALYSIS -->
+<section class="page" id="page-analysis">
+  <div class="page-head"><h2>Analysis Lab</h2><span class="sub">Road-grid graphs, E ≈ 2V · 1,000 → 1,000,000 nodes</span></div>
+  <div class="toolbar">
+    <select id="an-dataset" title="Data source"><option value="cpp" selected>C++ results</option><option value="browser" disabled>Browser run (not yet)</option><option value="file" disabled>Loaded CSV</option></select>
+    <select id="an-max" title="Browser run size"><option value="20000">up to 20k nodes</option><option value="100000" selected>up to 100k nodes</option><option value="200000">up to 200k nodes</option></select>
+    <button class="btn primary" id="an-run">▶ Run in browser</button>
+    <label class="btn">📂 Load CSV<input type="file" id="an-csv" accept=".csv" hidden></label>
+    <button class="btn hidden" id="an-download">⬇ CSV</button>
+    <label class="inline push"><input type="checkbox" id="an-theory" checked> theory curves</label>
+    <div class="progress" style="width:100%"><div id="an-progress"></div></div>
+    <span class="small muted" id="an-status"></span><span class="small muted hidden" id="an-cpp-meta"></span>
+  </div>
+
+  <div class="two-col">
+    <div class="card"><h3>Time vs. size</h3><div class="chart-box tall"><canvas id="an-chart-time"></canvas></div></div>
+    <div class="card"><h3>Nodes explored vs. size</h3><div class="chart-box tall"><canvas id="an-chart-explored"></canvas></div></div>
+  </div>
+  <div class="card"><h3>Measured growth vs. Big-O</h3><div id="an-fit"></div></div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="card"><h3>Heap vs. array Dijkstra</h3><div class="chart-box"><canvas id="an-chart-heap"></canvas></div><p class="small" id="an-heap-text"></p></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Negative edges</h3>
+        <span class="group"><button class="btn" id="an-neg-dij">Dijkstra</button><button class="btn" id="an-neg-bf">Bellman-Ford</button></span></div>
+      <div id="an-neg-svg"></div>
+      <label class="inline small"><input type="checkbox" id="an-neg-cycle"> add A → B (0): negative cycle</label>
+      <div id="an-neg-out" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">A* heuristics: speed vs. accuracy</h3><button class="btn primary" id="an-heur-run">▶ Run</button></div>
+    <div id="an-heur-out" style="margin-top:10px"></div></div>
+
+  <div class="card"><h3>Complexity summary</h3><div id="an-complexity"></div></div>
+</section>
+
+</main>
+
+<footer>Smart Route Finder · Analysis of Algorithms Semester Project · Algorithms implemented from scratch in JavaScript and C++</footer>
+
+<!-- libraries (stored locally, works offline) -->
+<script src="src/vendor/chart.umd.min.js"></script>
+<!-- graph core -->
+<script src="src/graph/priorityQueue.js"></script>
+<script src="src/graph/graph.js"></script>
+<script src="src/graph/grid.js"></script>
+<script src="src/graph/city.js"></script>
+<!-- algorithms -->
+<script src="src/algorithms/common.js"></script>
+<script src="src/algorithms/bfs.js"></script>
+<script src="src/algorithms/dfs.js"></script>
+<script src="src/algorithms/dijkstra.js"></script>
+<script src="src/algorithms/astar.js"></script>
+<script src="src/algorithms/greedy.js"></script>
+<script src="src/algorithms/bidirectional.js"></script>
+<script src="src/algorithms/bellmanFord.js"></script>
+<!-- benchmark data -->
+<script src="data/cpp-results.js"></script>
+<!-- user interface -->
+<script src="src/ui/common.js"></script>
+<script src="src/ui/gridLab.js"></script>
+<script src="src/ui/race.js"></script>
+<script src="src/ui/cityMap.js"></script>
+<script src="src/ui/analysis.js"></script>
+<script src="src/ui/app.js"></script>
+</body>
+</html>

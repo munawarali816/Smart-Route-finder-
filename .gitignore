@@ -1,0 +1,14 @@
+# build outputs
+benchmarks/cpp/srf_bench
+benchmarks/cpp/*.exe
+benchmarks/cpp/*.o
+# python
+__pycache__/
+*.pyc
+.venv/
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
